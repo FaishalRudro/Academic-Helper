@@ -434,7 +434,7 @@ curl -X POST http://localhost:8000/api/v1/chat \
 ```
 ```json
 {
-  "llm_answer": "ধরি, $\\frac{x+a}{x-a} = y$\n\nতাহলে সমীকরণটি হয়: $y^2 - 5y + 6 = 0$\n\n$\\Rightarrow y^2 - 2y - 3y + 6 = 0$\n$\\Rightarrow y(y-2) - 3(y-2) = 0$\n$\\Rightarrow (y-2)(y-3) = 0$\n\n$\\therefore y = 2$ অথবা $y = 3$\n\n**যখন $y = 2$:** $\\frac{x+a}{x-a} = 2 \\Rightarrow x+a = 2x-2a \\Rightarrow x = 3a$\n\n**যখন $y = 3$:** $\\frac{x+a}{x-a} = 3 \\Rightarrow x+a = 3x-3a \\Rightarrow x = 2a$\n\n$\\therefore$ সমাধান: $x = 3a$ অথবা $x = 2a$ [উদাহরণ ১১, দ্বিঘাত সমীকরণ, গণিত — ৯ম-১০ম শ্রেণি]",
+  "llm_answer": "<Bangla step-by-step solution, LaTeX-delimited — see rendered version below>",
   "query_lang": "bn",
   "is_question_text_present": true
 }
@@ -443,14 +443,26 @@ curl -X POST http://localhost:8000/api/v1/chat \
 substitution trick `y = (x+a)/(x-a)` reduces it to an ordinary quadratic
 before solving back for `x`.)
 
-> The `llm_answer` field above is raw text with LaTeX delimiters (`$...$`) —
-> a JSON code block can't render that, so it looks like escaped text here.
-> The frontend renders it as proper math via KaTeX. Unpacked, the answer
-> reads:
+The real `llm_answer` string uses LaTeX delimiters (`$...$`) which the
+frontend renders as proper math via KaTeX. A raw JSON code block can't
+render that (and looks like escaped-text noise if shown directly), so
+here's what the same answer looks like rendered:
+
+> ধরি, (x+a)/(x-a) = y
 >
-> Let (x+a)/(x-a) = y. The equation becomes y² − 5y + 6 = 0, which factors
-> as (y−2)(y−3) = 0, so y = 2 or y = 3. Substituting back: when y = 2,
-> x = 3a; when y = 3, x = 2a. **Solution: x = 3a or x = 2a.**
+> তাহলে সমীকরণটি হয়: y² − 5y + 6 = 0
+> ⇒ y² − 2y − 3y + 6 = 0
+> ⇒ y(y−2) − 3(y−2) = 0
+> ⇒ (y−2)(y−3) = 0
+>
+> ∴ y = 2 অথবা y = 3
+>
+> **যখন y = 2:** (x+a)/(x-a) = 2 ⇒ x+a = 2x−2a ⇒ x = 3a
+>
+> **যখন y = 3:** (x+a)/(x-a) = 3 ⇒ x+a = 3x−3a ⇒ x = 2a
+>
+> ∴ সমাধান: **x = 3a অথবা x = 2a**
+> *(উদাহরণ ১১, দ্বিঘাত সমীকরণ, গণিত — ৯ম-১০ম শ্রেণি)*
 
 **Upload a book** (super admin)
 ```bash
