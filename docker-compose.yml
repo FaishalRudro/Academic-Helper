@@ -1,0 +1,118 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-board_books_chatbot}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Chroma running as its own server, not a local SQLite file inside the
+  # backend container. Required for correctness once WEB_CONCURRENCY > 1 or
+  # you run more than one backend replica — a shared local chroma_db
+  # directory across processes risks write corruption (see backend
+  # app/core/database.py). Backend connects via CHROMA_HOST=chroma.
+  chroma:
+    image: chromadb/chroma:latest
+    restart: unless-stopped
+    volumes:
+      - chroma_data:/chroma/chroma
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8000/api/v2/heartbeat || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    env_file: ./backend/.env
+    environment:
+      POSTGRES_HOST: postgres
+      REDIS_URL: redis://redis:6379/0
+      CHROMA_HOST: chroma
+      CHROMA_PORT: 8000
+      WEB_CONCURRENCY: ${BACKEND_WORKERS:-2}
+    ports:
+      - "8000:8000"
+    volumes:
+      - backend_uploads:/app/uploads
+      - backend_logs:/app/logs
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      chroma:
+        condition: service_healthy
+
+  # Runs book-ingestion jobs enqueued by the backend (app/core/queue.py) on a
+  # durable Redis-backed queue (RQ) — a separate process so a backend
+  # restart/deploy never loses an in-flight ingestion job, and a slow/huge
+  # book can't starve request-handling. Scale with
+  # `docker compose up --scale worker=3` to ingest multiple books in
+  # parallel (RQ load-balances jobs across however many workers are up).
+  worker:
+    build:
+      context: ./backend
+    command: python worker.py
+    restart: unless-stopped
+    env_file: ./backend/.env
+    environment:
+      POSTGRES_HOST: postgres
+      REDIS_URL: redis://redis:6379/0
+      CHROMA_HOST: chroma
+      CHROMA_PORT: 8000
+    volumes:
+      - backend_uploads:/app/uploads
+      - backend_logs:/app/logs
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      chroma:
+        condition: service_healthy
+
+  # Optional: only useful if you're self-hosting the frontend alongside the
+  # backend. In most real deployments the frontend is hosted separately
+  # (e.g. Vercel) — see README "Deployment" for that setup, in which case
+  # skip this service entirely (`docker compose up postgres redis chroma backend`).
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        BACKEND_API_BASE_URL: ${BACKEND_API_BASE_URL:-http://backend:8000/api/v1}
+    restart: unless-stopped
+    environment:
+      BACKEND_API_BASE_URL: ${BACKEND_API_BASE_URL:-http://backend:8000/api/v1}
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
+  redis_data:
+  chroma_data:
+  backend_uploads:
+  backend_logs:

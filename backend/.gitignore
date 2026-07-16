@@ -1,0 +1,27 @@
+# Secrets
+.env
+.env.local
+.env.production
+.env.*.local
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Generated at runtime (rebuilt by ingestion / logging) or holding real
+# student-uploaded content (handwritten exam-answer photos, OCR scans)
+chroma_db/
+logs/
+*.log
+uploads/
+backups/
+scripts/*_stats*.csv
+scripts/*_failures*.csv
+scripts/*_exceptions*.csv
+
+# OS / editor
+.DS_Store
+.idea/

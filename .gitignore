@@ -1,0 +1,55 @@
+# ───────────── Secrets / env ─────────────
+.env
+.env.local
+.env.production
+.env.*.local
+**/.env
+**/.env.local
+**/.env.production
+**/.env.*.local
+# keep the example templates
+!**/.env.example
+
+# TLS certs/keys, if a reverse-proxy config is ever kept in-repo
+*.pem
+*.key
+!backend/**/*.key.example
+
+# ───────────── Python / backend ─────────────
+backend/.venv/
+**/__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+# generated vector DB + logs (rebuilt by ingestion)
+backend/chroma_db/
+backend/logs/
+*.log
+# user-uploaded content — handwritten exam-answer photos and OCR scans are
+# real student data, never committed
+backend/uploads/
+# backup.sh output — contains a full Postgres dump + real student uploads
+backend/backups/
+# loadtest.py output (locust --csv)
+backend/scripts/*_stats*.csv
+backend/scripts/*_failures*.csv
+backend/scripts/*_exceptions*.csv
+
+# ───────────── Node / frontend ─────────────
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/build/
+frontend/tsconfig.tsbuildinfo
+frontend/npm-debug.log*
+frontend/yarn-error.log*
+frontend/.turbo/
+
+# ───────────── OS / editor ─────────────
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
