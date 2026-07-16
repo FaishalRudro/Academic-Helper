@@ -443,6 +443,15 @@ curl -X POST http://localhost:8000/api/v1/chat \
 substitution trick `y = (x+a)/(x-a)` reduces it to an ordinary quadratic
 before solving back for `x`.)
 
+> The `llm_answer` field above is raw text with LaTeX delimiters (`$...$`) —
+> a JSON code block can't render that, so it looks like escaped text here.
+> The frontend renders it as proper math via KaTeX. Unpacked, the answer
+> reads:
+>
+> Let (x+a)/(x-a) = y. The equation becomes y² − 5y + 6 = 0, which factors
+> as (y−2)(y−3) = 0, so y = 2 or y = 3. Substituting back: when y = 2,
+> x = 3a; when y = 3, x = 2a. **Solution: x = 3a or x = 2a.**
+
 **Upload a book** (super admin)
 ```bash
 curl -X POST http://localhost:8000/api/v1/books/upload \
@@ -485,13 +494,17 @@ the book's own নমুনা প্রশ্ন in `Class9-10(গণিত).md
     },
     {
       "type": "mcq",
-      "prompt": "$a$ ও $b$ দুইটি ক্রমিক জোড় সংখ্যা হলে নিচের কোনটি বিজোড় সংখ্যা?",
-      "options": ["$a^2$", "$b^2$", "$a^2 + 1$", "$b^2 + 2$"],
+      "prompt": "যেকোনো তিনটি ক্রমিক পূর্ণসংখ্যার যোগফল সর্বদা নিচের কোন সংখ্যা দ্বারা বিভাজ্য হবে?",
+      "options": ["২", "৩", "৪", "৫"],
       "marks": 1
     }
   ]
 }
 ```
+(Questions containing math expressions are stored with LaTeX delimiters,
+e.g. `"a^2 + 1"` — the frontend renders these as proper equations via
+KaTeX; a raw JSON code block like the one above can't render LaTeX, so
+this example uses a plain-text question instead.)
 
 **Suggested tests for students** — any exam a teacher/super-admin generates
 or hand-builds for a class (`class_name` set on the exam) automatically
