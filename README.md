@@ -434,7 +434,7 @@ curl -X POST http://localhost:8000/api/v1/chat \
 ```
 ```json
 {
-  "llm_answer": "<Bangla step-by-step solution, LaTeX-delimited — see rendered version below>",
+  "llm_answer": "<full Bangla step-by-step solution, omitted here — rendered below>",
   "query_lang": "bn",
   "is_question_text_present": true
 }
@@ -443,10 +443,10 @@ curl -X POST http://localhost:8000/api/v1/chat \
 substitution trick `y = (x+a)/(x-a)` reduces it to an ordinary quadratic
 before solving back for `x`.)
 
-The real `llm_answer` string uses LaTeX delimiters (`$...$`) which the
-frontend renders as proper math via KaTeX. A raw JSON code block can't
-render that (and looks like escaped-text noise if shown directly), so
-here's what the same answer looks like rendered:
+The real `llm_answer` value is one long string containing LaTeX delimiters
+(`$...$`) — the frontend renders those as proper math via KaTeX, but a raw
+JSON code block would just show escaped-text noise, so it's left out above.
+Here it is instead as it actually reads once rendered:
 
 > ধরি, (x+a)/(x-a) = y
 >
